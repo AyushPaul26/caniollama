@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- Registry: include validated PR submissions without an ID in file-backed queries and log skipped malformed files.
+
 ## [0.1.7] - 2026-12-23
 ### Fixed
 - An invalid chat response from Ollama counts as one failed case instead of crashing the whole run.

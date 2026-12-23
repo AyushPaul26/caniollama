@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from compat_registry.config import settings
@@ -94,3 +96,19 @@ async def test_rate_limit_client_ip(client, monkeypatch, trusted, header, expect
                 headers={"X-Forwarded-For": header.format(i=i)},
             )
     assert resp.status_code == expected
+
+
+@pytest.mark.asyncio
+async def test_pr_submission_appears_in_model_routes(client, tmp_data_dir):
+    model_dir = tmp_data_dir / "results" / "qwen2.5-coder_7b"
+    model_dir.mkdir(parents=True)
+    (model_dir / "2026-08-01-report.json").write_text(
+        json.dumps(SAMPLE_SUBMISSION), encoding="utf-8"
+    )
+    async with client as c:
+        listing = await c.get("/models")
+        detail = await c.get(f"/models/{SAMPLE_SUBMISSION['model_name']}")
+    assert listing.status_code == 200
+    assert [entry["model_name"] for entry in listing.json()] == [SAMPLE_SUBMISSION["model_name"]]
+    assert detail.status_code == 200
+    assert detail.json()["total_reports"] == 1
